@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import ipaddress
 import json
-import os
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
@@ -57,11 +56,10 @@ def sanitize_for_logging(obj, seen=None, root=None):
 
 def log_connection(connection, file_path="logs/connection_log.jsonl"):
     try:
-        os.makedirs(os.path.dirname(file_path), exist_ok=True)
+        Path(file_path).parent.mkdir(parents=True, exist_ok=True)
         clean_conn = sanitize_for_logging(connection)
-        with open(file_path, "a") as handle:
-            handle.write(json.dumps(clean_conn, indent=2))
-            handle.write("\n")
+        with open(file_path, "a", encoding="utf-8") as handle:
+            handle.write(json.dumps(clean_conn) + "\n")
     except Exception as exc:
         print(f"⚠️ Failed to log connection: {exc}")
 
